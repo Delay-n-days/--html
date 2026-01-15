@@ -1,0 +1,104 @@
+<!DOCTYPEhtml>
+    <html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Document_cpp_v2</title>
+        <script src="js/boost.js"></script>
+        <script src="js/highcharts.js"></script>
+        <script src="js/vue.min.js"></script>
+        <script src="data/src.js" charset="UTF-8"></script>
+        <script src="js/highchartlogic.js"></script>
+
+        <link rel="stylesheet" href="css/style.css">
+
+    </head>
+
+    <body>
+        <div id="app">
+            <button @click="quanxuan(true) ">Select All</button>
+            <button @click="quanxuan(false) ">Not Select All</button>
+            <button class="button2" @click="fav() ">Normal</button>
+            <button class="button2" @click="fav1() ">TorlSpd</button>
+            <button class="button2" @click="fav2() ">Fault</button>
+            <button class="button2" @click="fav3() ">Temperature</button>
+            <button class="button2" @click="fav4() ">VolCurr</button>
+            <div v-for="(i, idx) in listt" :key="idx" class="borderr">
+                <div :class="{ 'text-danger2': i.ok }" class="selects2">{[i.uint]} {[i.comment]}</div>
+                <div :class="{ 'text-danger': i.ok }" class="selects">
+                    <label>
+                        <input type="checkbox" v-model="i.ok" @change="onChange(idx) ">
+                        {[i.name]}
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div id="container"></div>
+        <style>
+            .chart {
+                min-width: 0px;
+                height: 170px;
+                margin: 0 auto;
+                padding: 0% 5% 0% 1%;
+            }
+        </style>
+        <script>
+            const vm = new Vue({
+                el: '#app',
+                delimiters: ['{[', ']}'],
+                data: { listt: [] },
+                beforeMount() {
+                    this.listt = src.datasets.map(ds => ({
+                        name: ds.name,
+                        comment: ds.comment,
+                        ok: ds.ok,
+                        uint: ds.uint
+                    }));
+                },
+                mounted() {
+
+                },
+                methods: {
+                    onChange(i) {
+                        src.datasets[i].ok = this.listt[i].ok;
+                        const div = chartElements.get(i);
+                        if (this.listt[i].ok) {
+                            div.style.display = 'block';
+                            if (!chartPool.has(i)) createChart(div, src.datasets[i], i);
+                        } else {
+                            div.style.display = 'none';
+                        }
+                    },
+                    quanxuan(v) {
+                        this.listt.forEach((item, i) => {
+                            item.ok = v;
+                            src.datasets[i].ok = v;
+                        });
+                        this.$nextTick(updateCharts);
+                    },
+                    filterBy(keywords) {
+                        this.listt.forEach((item, i) => {
+                            if (keywords.some(kw => item.name.toLowerCase().includes(kw))) {
+                                item.ok = !item.ok;
+                                src.datasets[i].ok = item.ok;
+                            }
+                        });
+                        this.$nextTick(updateCharts);
+                    },
+                    fav() { this.filterBy(['mode', 'power', 'freq', 'ctrl', 'contrl', 'cmd']); },
+                    fav1() { this.filterBy(['spd', 'torq', 'trq', 'speed']); },
+                    fav2() { this.filterBy(['spn', 'fmi', 'code', 'fault', 'waring']); },
+                    fav3() { this.filterBy(['temp']); },
+                    fav4() { this.filterBy(['vol', 'cur']); }
+                }
+            });
+
+            initHighchartLogic();
+        </script>
+
+    </body>
+
+    </html>
