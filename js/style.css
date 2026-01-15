@@ -30,11 +30,16 @@ body {
   font-size: 9px;
   font-family: Consolas, monospace;
 }
+.k_md {
+  font-size: 11px;
+  font-family: Consolas, monospace;
+}
 .k_value {
   font-family: Consolas, monospace;
 }
 .borderr {
-  padding-top: 2px;
+  padding-top: 4px;
+
 }
 .win11-button {
   width: 95px;
@@ -49,7 +54,7 @@ body {
     0px 1.6px 3.6px rgba(0, 0, 0, 0.16) !important;
   font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
 }
-button {
+.button1 {
   border: 0px;
   background-color: #ffffff;
 
@@ -178,3 +183,118 @@ button {
 .highcharts-credits {
   display: none;
 }
+
+/* 搜索弹窗样式 */
+.search-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+  z-index: 50;
+}
+
+.search-modal {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 
+              0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  width: 384px;
+  max-height: 400px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.search-input {
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.search-input input {
+  width: 100%;
+  padding: 8px 40px 8px 40px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.search-input input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1), 0 0 0 1px rgba(59, 130, 246, 0.5);
+}
+
+.search-results {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.search-result-item {
+  padding: 16px;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.search-result-item:hover,
+.search-result-item.highlighted {
+  background-color: #eff6ff;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #111827;
+  margin-bottom: 4px;
+}
+
+.search-result-comment {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.search-result-unit {
+  font-size: 12px;
+  color: #2563eb;
+  font-family: 'Courier New', monospace;
+}
+
+.search-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+.search-footer {
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+  font-size: 12px;
+  color: #6b7280;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-footer kbd {
+  padding: 4px 8px;
+  background-color: white;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  color: #374151;
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  margin: 0 2px;
+}
+

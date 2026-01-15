@@ -1,30 +1,37 @@
-<!DOCTYPEhtml>
+<!DOCTYPE html>
     <html lang="en">
 
     <head>
-        <meta charset="UTF-8">
+        <meta )harset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Document_cpp_v2</title>
         <script src="js/boost.js"></script>
         <script src="js/highcharts.js"></script>
         <script src="js/vue.min.js"></script>
-        <script src="data/src.js" charset="UTF-8"></script>
+        <script src="data.js" charset="GB2312"></script>
         <script src="js/highchartlogic.js"></script>
 
-        <link rel="stylesheet" href="css/style.css">
-
+        <script src="js/tailwind.js"></script>
+        <link rel="stylesheet" href="js/style.css">
     </head>
 
     <body>
         <div id="app">
-            <button @click="quanxuan(true) ">Select All</button>
-            <button @click="quanxuan(false) ">Not Select All</button>
-            <button class="button2" @click="fav() ">Normal</button>
-            <button class="button2" @click="fav1() ">TorlSpd</button>
-            <button class="button2" @click="fav2() ">Fault</button>
-            <button class="button2" @click="fav3() ">Temperature</button>
-            <button class="button2" @click="fav4() ">VolCurr</button>
+            <!-- 搜索图标按钮 (右上角绝对位置) -->
+            <button @click="openSearchModal" class="fixed top-4 right-4 z-40 p-2 hover:bg-gray-100 rounded-lg transition-colors" title="搜索信号">
+                <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </button>
+
+            <button class="button1" @click="quanxuan(true) ">Select All</button>
+            <button class="button1" @click="quanxuan(false) ">Not Select All</button>
+            <button class="button1 button2" @click="fav() ">Normal</button>
+            <button class="button1 button2" @click="fav1() ">TorlSpd</button>
+            <button class="button1 button2" @click="fav2() ">Fault</button>
+            <button class="button1 button2" @click="fav3() ">Temperature</button>
+            <button class="button1 button2" @click="fav4() ">VolCurr</button>
             <div v-for="(i, idx) in listt" :key="idx" class="borderr">
                 <div :class="{ 'text-danger2': i.ok }" class="selects2">{[i.uint]} {[i.comment]}</div>
                 <div :class="{ 'text-danger': i.ok }" class="selects">
@@ -32,6 +39,90 @@
                         <input type="checkbox" v-model="i.ok" @change="onChange(idx) ">
                         {[i.name]}
                     </label>
+                </div>
+            </div>
+
+            <!-- 搜索弹窗 -->
+            <div v-if="showSearchModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center pt-20 z-50" @click="closeSearchModal">
+                <div class="bg-white rounded-lg shadow-2xl w-1/2 max-w-2xl max-h-[80vh] flex flex-col overflow-hidden" @click.stop>
+                    <!-- 搜索框 -->
+                    <div class="p-4 border-b border-gray-200 flex-shrink-0">
+                        <div class="relative">
+                            <svg class="absolute left-3 top-3 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input 
+                                v-model="searchQuery"
+                                @keydown.escape="closeSearchModal"
+                                @keydown.enter="selectHighlighted"
+                                @keydown.up.prevent="highlightedIndex = Math.max(0, highlightedIndex - 1)"
+                                @keydown.down.prevent="highlightedIndex = Math.min(filteredResults.length - 1, highlightedIndex + 1)"
+                                type="text" 
+                                placeholder="搜索信号名称、注释、单位..." 
+                                class="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                autofocus
+                            >
+                            <button v-if="searchQuery" @click="searchQuery = ''" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                            </button>
+                        </div>
+                        
+                        <!-- 常用标签 -->
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button v-for="tag in commonTags" :key="tag" 
+                                @click="searchQuery = tag"
+                                class="px-3 py-1 bg-gray-100 hover:bg-blue-100 text-gray-700 hover:text-blue-700 text-xs rounded-full transition-colors border border-gray-200 hover:border-blue-300">
+                                # {[tag]}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 结果列表 -->
+                    <div class="overflow-y-auto flex-1">
+                        <div v-if="filteredResults.length === 0" class="p-8 text-center text-gray-500">
+                            <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <p class="text-sm">未找到匹配的信号</p>
+                        </div>
+                        <div v-for="(item, idx) in filteredResults" :key="idx" 
+                            @click="selectItem(item.index)"
+                            @mouseover="highlightedIndex = idx"
+                            :class="{ 'bg-blue-50': highlightedIndex === idx }"
+                            class="p-4 border-b border-gray-100 hover:bg-blue-50 cursor-pointer transition-colors last:border-b-0">
+                            <!-- 2x2 布局 -->
+                            <div class="flex justify-between items-start gap-4">
+                                <!-- 左侧：中文注释 + 英文名称 -->
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-semibold text-gray-900 text-sm mb-1">
+                                        {[item.comment]}
+                                    </div>
+                                    <div class="text-gray-600 text-xs font-mono truncate">
+                                        {[item.name]}
+                                    </div>
+                                </div>
+                                <!-- 右侧：类型标签 + 单位 -->
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="inline-block px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded font-medium whitespace-nowrap">
+                                        {[item.category]}
+                                    </span>
+                                    <div class="text-blue-600 text-xs font-mono">
+                                        {[item.uint || '无单位']}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 底部提示 -->
+                    <div class="p-3 border-t border-gray-200 bg-gray-50 text-xs text-gray-500 flex justify-between items-center flex-shrink-0">
+                        <span v-if="filteredResults.length > 0">
+                            按 <kbd class="px-2 py-1 bg-white border border-gray-300 rounded text-gray-700 font-semibold">Enter</kbd> 选择，<kbd class="px-2 py-1 bg-white border border-gray-300 rounded text-gray-700 font-semibold">Esc</kbd> 关闭
+                        </span>
+                        <span v-else>
+                            <kbd class="px-2 py-1 bg-white border border-gray-300 rounded text-gray-700 font-semibold">Esc</kbd> 关闭
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -46,10 +137,99 @@
             }
         </style>
         <script>
+            
             const vm = new Vue({
                 el: '#app',
                 delimiters: ['{[', ']}'],
-                data: { listt: [] },
+                data: { 
+                    listt: [],
+                    showSearchModal: false,
+                    searchQuery: '',
+                    highlightedIndex: 0,
+                    commonTags: [
+                        '故障',
+                        '电流',
+                        '电压',
+                        '温度',
+                        '转速',
+                        '扭矩',
+                        '电机',
+                        '功率',
+                        '模式',
+                        'MCU',
+                        'VCU'
+                    ]
+                },
+                computed: {
+                    filteredResults() {
+                        if (!this.searchQuery.trim()) return [];
+                        
+                        const keywords = this.searchQuery.toLowerCase().split(/\s+/).filter(k => k);
+                        
+                        // 信号类型识别函数
+                        const getCategory = (name) => {
+                            const prefix = name.substring(0, 3).toUpperCase();
+                            if (prefix === 'MCU') return 'MCU';
+                            if (prefix === 'VCU') return 'VCU';
+                            return '未知';
+                        };
+                        
+                        // 简单文本匹配
+                        const pinyinMatch = (text, keyword) => {
+                            return text.includes(keyword);
+                        };
+                        
+                        return this.listt
+                            .map((item, index) => ({ item, index }))
+                            .filter(({ item }) => {
+                                const nameUpper = item.name.toLowerCase();
+                                const commentUpper = item.comment.toLowerCase();
+                                const uintUpper = item.uint.toLowerCase();
+                                
+                                // 检查关键词是否匹配（支持拼音）
+                                return keywords.some(kw => 
+                                    pinyinMatch(nameUpper, kw) || 
+                                    pinyinMatch(commentUpper, kw) || 
+                                    pinyinMatch(uintUpper, kw)
+                                );
+                            })
+                            .map(({ item, index }) => ({
+                                name: item.name,
+                                comment: item.comment,
+                                uint: item.uint,
+                                category: getCategory(item.name),
+                                index: index
+                            }));
+                            
+                        const results = this.listt
+                            .map((item, index) => ({ item, index }))
+                            .filter(({ item }) => {
+                                const nameUpper = item.name.toLowerCase();
+                                const commentUpper = item.comment.toLowerCase();
+                                const uintUpper = item.uint.toLowerCase();
+                                
+                                return keywords.some(kw => 
+                                    pinyinMatch(nameUpper, kw) || 
+                                    pinyinMatch(commentUpper, kw) || 
+                                    pinyinMatch(uintUpper, kw)
+                                );
+                            })
+                            .map(({ item, index }) => ({
+                                name: item.name,
+                                comment: item.comment,
+                                uint: item.uint,
+                                category: getCategory(item.name),
+                                index: index
+                            }));
+                        
+                        // 调试日志
+                        if (this.searchQuery && keywords.length > 0) {
+                            console.log(`🔍 搜索: "${this.searchQuery}" | 关键词: [${keywords.join(', ')}] | 结果: ${results.length} 条`);
+                        }
+                        
+                        return results;
+                    }
+                },
                 beforeMount() {
                     this.listt = src.datasets.map(ds => ({
                         name: ds.name,
@@ -59,7 +239,16 @@
                     }));
                 },
                 mounted() {
-
+                    console.log('=== 搜索功能初始化 ===');
+                    console.log('信号数量:', this.listt.length);
+                    
+                    // 监听 ESC 键关闭弹窗
+                    const self = this;
+                    window.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape' && self.showSearchModal) {
+                            self.closeSearchModal();
+                        }
+                    });
                 },
                 methods: {
                     onChange(i) {
@@ -92,7 +281,39 @@
                     fav1() { this.filterBy(['spd', 'torq', 'trq', 'speed']); },
                     fav2() { this.filterBy(['spn', 'fmi', 'code', 'fault', 'waring']); },
                     fav3() { this.filterBy(['temp']); },
-                    fav4() { this.filterBy(['vol', 'cur']); }
+                    fav4() { this.filterBy(['vol', 'cur']); },
+                    
+                    // 搜索弹窗相关方法
+                    openSearchModal() {
+                        this.showSearchModal = true;
+                        this.searchQuery = '';
+                        this.highlightedIndex = 0;
+                        console.log('📂 打开搜索弹窗');
+                        this.$nextTick(() => {
+                            document.querySelector('input[placeholder="搜索信号名称、注释、单位..."]')?.focus();
+                        });
+                    },
+                    
+                    closeSearchModal() {
+                        this.showSearchModal = false;
+                        this.searchQuery = '';
+                        this.highlightedIndex = 0;
+                    },
+                    
+                    selectItem(index) {
+                        if (index >= 0 && index < this.listt.length) {
+                            this.listt[index].ok = !this.listt[index].ok;
+                            src.datasets[index].ok = this.listt[index].ok;
+                            this.onChange(index);
+                            this.closeSearchModal();
+                        }
+                    },
+                    
+                    selectHighlighted() {
+                        if (this.filteredResults.length > 0 && this.highlightedIndex >= 0) {
+                            this.selectItem(this.filteredResults[this.highlightedIndex].index);
+                        }
+                    }
                 }
             });
 

@@ -59,10 +59,14 @@ function createChart(div, ds, idx) {
             formatter: function () {
                 return (
                     '<span class="k_value">' +
-                    this.y +
+                    parseFloat(this.y.toFixed(3)) +
                     '</span><span class="k_min"> (0x' +
                     this.y.toString(16).toUpperCase() +
                     ")</span>"
+                    // 时间戳
+                    + '<span class="k_md"> time:' +
+                     this.x.toFixed(3) +
+                    "</span>"
                 );
             },
         },
